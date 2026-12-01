@@ -365,6 +365,10 @@
     },
     "root": {
       "inputs": {
+        "ccache-trigger": [
+          "mc-rtc-nix",
+          "ccache-trigger"
+        ],
         "mc-rtc-nix": "mc-rtc-nix"
       }
     },

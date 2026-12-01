@@ -14,9 +14,7 @@ using OdometryType = stateObservation::odometry::OdometryType;
 
 MCValinor::MCValinor(const std::string & type, double dt, bool asBackup)
 : TiltObserver(type, dt), odometryManager_(), asBackup_(asBackup)
-{
-  odometryManager_.setSamplingTime(dt);
-}
+{ odometryManager_.setSamplingTime(dt); }
 
 void MCValinor::configure(const mc_control::MCController & ctl, const mc_rtc::Configuration & config)
 {
@@ -140,7 +138,7 @@ void MCValinor::reset(const mc_control::MCController & ctl)
       conversions::kinematics::fromSva(realRobot.bodyPosW(imu.parentBody()), so::kine::Kinematics::Flags::pose);
 
   // pose of the IMU in the world frame for the odometry robot
-  so ::kine::Kinematics initWorldImuKine = initWorldParentKine * initParentImuKine;
+  so::kine::Kinematics initWorldImuKine = initWorldParentKine * initParentImuKine;
   so::Vector3 initX2 = initWorldImuKine.orientation.toMatrix3().transpose() * so::Vector3::UnitZ();
 
   initX_ = Eigen::RowVectorXd(9);
@@ -274,7 +272,7 @@ bool MCValinor::run(const mc_control::MCController & ctl)
     logger.removeLogEntries(&removedContact);
   };
 
-  std::unordered_set<std::string> & contactList = contactsDetector_.updateContacts(ctl, robot_);
+  std::set<std::string> & contactList = contactsDetector_.updateContacts(ctl, robot_);
   auto contactUpdateFunctions = stateObservation::odometry::LeggedOdometryManager::ContactUpdateFunctions()
                                     .onNewContact(onNewContactOdom)
                                     .onMaintainedContact(onMaintainedContactOdom)
@@ -515,9 +513,7 @@ void MCValinor::update(mc_rbdyn::Robot & robot)
 }
 
 void MCValinor::setOdometryType(OdometryType newOdometryType)
-{
-  odometryManager_.setOdometryType(newOdometryType);
-}
+{ odometryManager_.setOdometryType(newOdometryType); }
 
 void MCValinor::addToLogger(const mc_control::MCController & ctl, mc_rtc::Logger & logger, const std::string & category)
 {
@@ -765,9 +761,7 @@ void MCValinor::removeFromLogger(mc_rtc::Logger &, const std::string &) {}
 void MCValinor::addToGUI(const mc_control::MCController &,
                          mc_rtc::gui::StateBuilder &,
                          const std::vector<std::string> &)
-{
-  using namespace mc_state_observation::gui;
-}
+{ using namespace mc_state_observation::gui; }
 
 } // namespace mc_state_observation
 EXPORT_OBSERVER_MODULE("MCValinor", mc_state_observation::MCValinor)

@@ -16,9 +16,7 @@ namespace mc_state_observation
 MCKineticsObserver::MCKineticsObserver(const std::string & type, double dt)
 : mc_observers::Observer(type, dt), maxContacts_(3), maxIMUs_(1), observer_(maxContacts_, maxIMUs_),
   valinor_(type, dt, true), removeWrenchOffset_(false)
-{
-  observer_.setSamplingTime(dt);
-}
+{ observer_.setSamplingTime(dt); }
 
 ///////////////////////////////////////////////////////////////////////
 /// --------------------------Core functions---------------------------
@@ -37,7 +35,10 @@ void MCKineticsObserver::configure(const mc_control::MCController & ctl, const m
   {
     for(size_t i = 0; i < imuNames_.size(); ++i) { listIMUs_.push_back({i, imuNames_[i]}); }
   }
-  else { listIMUs_.push_back({0, ctl.robot(robot_).bodySensor().name()}); }
+  else
+  {
+    listIMUs_.push_back({0, ctl.robot(robot_).bodySensor().name()});
+  }
 
   config("debug", debug_);
   config("verbose", verbose_);
@@ -518,7 +519,10 @@ bool MCKineticsObserver::run(const mc_control::MCController & ctl)
 
   if(observer_.nanDetected_) { estimationState_ = errorDetected; }
   else if(invincibilityIter_ > 0 && invincibilityIter_ < invincibilityFrame_) { estimationState_ = invincibilityFrame; }
-  else { estimationState_ = noIssue; }
+  else
+  {
+    estimationState_ = noIssue;
+  }
 
   // if no anomaly is detected and if we aren't in the "invicibility frame", we update the floating base with the
   // results of the Kinetics Observer
@@ -844,7 +848,10 @@ const so::kine::Kinematics MCKineticsObserver::getContactWorldKinematics(const m
   so::kine::Kinematics worldContactKine;
   so::kine::Kinematics worldFbKine;
   if(withVel) { worldFbKine = conversions::kinematics::fromSva(currentRobot.posW(), currentRobot.velW(), true); }
-  else { worldFbKine = conversions::kinematics::fromSva(currentRobot.posW(), so::kine::Kinematics::Flags::pose); }
+  else
+  {
+    worldFbKine = conversions::kinematics::fromSva(currentRobot.posW(), so::kine::Kinematics::Flags::pose);
+  }
 
   if(contact.fbContactKine_.position.isSet())
   {
@@ -902,7 +909,10 @@ const so::kine::Kinematics MCKineticsObserver::getCtlContactWorldKinematics(cons
   so::kine::Kinematics worldContactKine;
   so::kine::Kinematics worldFbKine;
   if(withVel) { worldFbKine = conversions::kinematics::fromSva(robot.posW(), robot.velW(), true); }
-  else { worldFbKine = conversions::kinematics::fromSva(robot.posW(), so::kine::Kinematics::Flags::pose); }
+  else
+  {
+    worldFbKine = conversions::kinematics::fromSva(robot.posW(), so::kine::Kinematics::Flags::pose);
+  }
 
   if(contactsDetector_.getContactsDetection() == KoContactsDetector::ContactsDetection::Sensors)
   {
@@ -1142,7 +1152,10 @@ void MCKineticsObserver::updateContact(const mc_control::MCController & ctl, KoC
     observer_.updateContactWithWrenchSensor(contact.contactWrenchVector_, contactSensorCovariance_,
                                             contact.fbContactKine_, contact.id());
   }
-  else { observer_.updateContactWithNoSensor(contact.fbContactKine_, contact.id()); }
+  else
+  {
+    observer_.updateContactWithNoSensor(contact.fbContactKine_, contact.id());
+  }
 }
 
 void MCKineticsObserver::updateContacts(const mc_control::MCController & ctl, mc_rtc::Logger & logger)
@@ -1153,7 +1166,10 @@ void MCKineticsObserver::updateContacts(const mc_control::MCController & ctl, mc
   {
     initCovariance = contactInitCovarianceNewContacts_;
   }
-  else { initCovariance = contactInitCovarianceFirstContacts_; }
+  else
+  {
+    initCovariance = contactInitCovarianceFirstContacts_;
+  }
 
   if(odometryType_ == so::odometry::OdometryType::Flat) { initCovariance(2, 2) = 0.0; }
 
@@ -1193,7 +1209,7 @@ void MCKineticsObserver::updateContacts(const mc_control::MCController & ctl, mc
     }
   };
 
-  std::unordered_set<std::string> & contactList = contactsDetector_.updateContacts(ctl, robot_);
+  std::set<std::string> & contactList = contactsDetector_.updateContacts(ctl, robot_);
   contactsManager_.updateContacts(contactList, onNewContact, onMaintainedContact, onRemovedContact, onAddedContact);
 }
 
@@ -1225,7 +1241,8 @@ void MCKineticsObserver::addToLogger(const mc_control::MCController & ctl,
   for(auto & imu : listIMUs_)
   {
     logger.addLogEntry(category_ + "_MEKF_estimatedState_gyroBias_" + imu.name(),
-                       [this, &imu]() -> Eigen::Vector3d {
+                       [this, &imu]() -> Eigen::Vector3d
+                       {
                          return observer_.getCurrentStateVector().segment(observer_.gyroBiasIndex(imu.id()),
                                                                           observer_.sizeGyroBias);
                        });
@@ -1282,7 +1299,8 @@ void MCKineticsObserver::addToLogger(const mc_control::MCController & ctl,
           { return (observer_.getEKF().getLastMeasurement() - observer_.getEKF().getLastPredictedMeasurement()); });
       logger.addLogEntry(
           category_ + "_MEKF_measurements_predError_norm",
-          [this]() -> double {
+          [this]() -> double
+          {
             return (observer_.getEKF().getLastMeasurement() - observer_.getEKF().getLastPredictedMeasurement()).norm();
           });
       logger.addLogEntry(category_ + "_MEKF_measurements_gyro_" + imu.name() + "_measured",
@@ -1320,7 +1338,8 @@ void MCKineticsObserver::addToLogger(const mc_control::MCController & ctl,
                                observer_.getIMUMeasIndexByNum(imu.id()), observer_.sizeAcceleroSignal);
                          });
       logger.addLogEntry(category_ + "_MEKF_measurements_accelerometer_" + imu.name() + "_corrected",
-                         [this, &imu]() -> Eigen::Vector3d {
+                         [this, &imu]() -> Eigen::Vector3d
+                         {
                            return correctedMeasurements_.segment(observer_.getIMUMeasIndexByNum(imu.id()),
                                                                  observer_.sizeAcceleroSignal);
                          });
@@ -1342,10 +1361,9 @@ void MCKineticsObserver::addToLogger(const mc_control::MCController & ctl,
       /* Inputs */
       logger.addLogEntry(category_ + "_MEKF_inputs_additionalWrench_Force", [this]() -> Eigen::Vector3d
                          { return observer_.getAdditionalWrench().segment(0, observer_.sizeForce); });
-      logger.addLogEntry(category_ + "_MEKF_inputs_additionalWrench_Torque",
-                         [this]() -> Eigen::Vector3d {
-                           return observer_.getAdditionalWrench().segment(observer_.sizeForce, observer_.sizeTorque);
-                         });
+      logger.addLogEntry(
+          category_ + "_MEKF_inputs_additionalWrench_Torque", [this]() -> Eigen::Vector3d
+          { return observer_.getAdditionalWrench().segment(observer_.sizeForce, observer_.sizeTorque); });
 
       /* State covariances */
       logger.addLogEntry(category_ + "_MEKF_stateCovariances_contactsPosAverage_x",
@@ -1518,22 +1536,26 @@ void MCKineticsObserver::addToLogger(const mc_control::MCController & ctl,
 
       /* Plots of the innovation */
       logger.addLogEntry(category_ + "_MEKF_innovation_positionW_",
-                         [this]() -> Eigen::Vector3d {
+                         [this]() -> Eigen::Vector3d
+                         {
                            return observer_.getEKF().getInnovation().segment(observer_.posIndexTangent(),
                                                                              observer_.sizePosTangent);
                          });
       logger.addLogEntry(category_ + "_MEKF_innovation_linVelW_",
-                         [this]() -> Eigen::Vector3d {
+                         [this]() -> Eigen::Vector3d
+                         {
                            return observer_.getEKF().getInnovation().segment(observer_.linVelIndexTangent(),
                                                                              observer_.sizeLinVelTangent);
                          });
       logger.addLogEntry(category_ + "_MEKF_innovation_oriW_",
-                         [this]() -> Eigen::Vector3d {
+                         [this]() -> Eigen::Vector3d
+                         {
                            return observer_.getEKF().getInnovation().segment(observer_.oriIndexTangent(),
                                                                              observer_.sizeOriTangent);
                          });
       logger.addLogEntry(category_ + "_MEKF_innovation_angVelW_",
-                         [this]() -> Eigen::Vector3d {
+                         [this]() -> Eigen::Vector3d
+                         {
                            return observer_.getEKF().getInnovation().segment(observer_.angVelIndexTangent(),
                                                                              observer_.sizeAngVelTangent);
                          });
@@ -1598,17 +1620,20 @@ void MCKineticsObserver::addToLogger(const mc_control::MCController & ctl,
                            return ori.inverse().toQuaternion();
                          });
       logger.addLogEntry(category_ + "_MEKF_prediction_locAngVel",
-                         [this]() -> Eigen::Vector3d {
+                         [this]() -> Eigen::Vector3d
+                         {
                            return observer_.getEKF().getLastPrediction().segment(observer_.angVelIndex(),
                                                                                  observer_.sizeAngVelTangent);
                          });
       logger.addLogEntry(category_ + "_MEKF_prediction_unmodeledForce",
-                         [this]() -> Eigen::Vector3d {
+                         [this]() -> Eigen::Vector3d
+                         {
                            return observer_.getEKF().getLastPrediction().segment(observer_.unmodeledForceIndex(),
                                                                                  observer_.sizeForce);
                          });
       logger.addLogEntry(category_ + "_MEKF_prediction_unmodeledTorque",
-                         [this]() -> Eigen::Vector3d {
+                         [this]() -> Eigen::Vector3d
+                         {
                            return observer_.getEKF().getLastPrediction().segment(observer_.unmodeledTorqueIndex(),
                                                                                  observer_.sizeTorque);
                          });
@@ -1699,10 +1724,10 @@ void MCKineticsObserver::addToGUI(const mc_control::MCController & ctl,
     processCovsCategory.insert(processCovsCategory.end(), {"Process"});
     std::vector<std::string> sensorCovsCategory = covsCategory;
     sensorCovsCategory.insert(sensorCovsCategory.end(), {"Sensors"});
-  
-    std::vector<std::string> removeOffsetCategory = category; 
+
+    std::vector<std::string> removeOffsetCategory = category;
     removeOffsetCategory.insert(removeOffsetCategory.end(), {"RemoveDisturbanceWrenchOffset"});
-    
+
     gui.addPlot(  "Unbiased external wrench",
       mc_rtc::gui::plot::X( "t",    [&logger]() { return logger.t(); }),
       mc_rtc::gui::plot::Y("Force x", [this]() { return getUnbiasedEstimatedDisturbanceWrench().force()(0); }, Color::Red),
@@ -1716,7 +1741,7 @@ void MCKineticsObserver::addToGUI(const mc_control::MCController & ctl,
 
 
     gui.addElement({category},
-                          mc_rtc::gui::Button("Remove disturbance wrench offset", [this]() { 
+                          mc_rtc::gui::Button("Remove disturbance wrench offset", [this]() {
                             // when clicking the button, the observer initializes the offset with the current disturbance wrench estimation
                             mc_rtc::log::info("Start removing disturbance wrench offset ");
 
@@ -1758,8 +1783,8 @@ void MCKineticsObserver::addToGUI(const mc_control::MCController & ctl,
                                                                     [this](const std::string & typeOfOdometry) {
                                                                       setOdometryType(typeOfOdometry);
                                                                     }));
-    } 
-  } 
+    }
+  }
 }
 
 void MCKineticsObserver::addContactToGui(const mc_control::MCController & ctl,
@@ -1992,7 +2017,7 @@ void MCKineticsObserver::addContactLogEntries(const mc_control::MCController & c
                      [this, &contact]() -> Eigen::Vector3d
                      { return observer_.getCentroidContactWrench(contact.id()).segment(3, observer_.sizeTorque); });
 
-  conversions::kinematics::addToLogger(logger, contact.fbContactKine_, category_ + "_debug_contactKine_" + contact.surfaceName() + "_fbContactKine"); 
+  conversions::kinematics::addToLogger(logger, contact.fbContactKine_, category_ + "_debug_contactKine_" + contact.surfaceName() + "_fbContactKine");
 
   logger.addLogEntry(
       category_ + "_debug_contactKine_" + contact.surfaceName() + "_inputCentroidContactKine_position", &contact,
@@ -2010,11 +2035,11 @@ void MCKineticsObserver::addContactLogEntries(const mc_control::MCController & c
   logger.addLogEntry(
       category_ + "_debug_contactKine_" + contact.surfaceName() + "_inputCentroidContactKine_angVel", &contact,
       [this, &contact]() -> Eigen::Vector3d { return observer_.getCentroidContactInputKine(contact.id()).angVel(); });
-      
+
   logger.addLogEntry(
       category_ + "_debug_contactKine_" + contact.surfaceName() + "_realRobot_position", &contact,
       [this, &contact, &ctl]() -> Eigen::Vector3d
-      { 
+      {
         const auto & realRobot = ctl.realRobot(robot_);
         return getContactWorldKinematics(ctl, contact, realRobot, false).position();
       });
@@ -2145,7 +2170,7 @@ void MCKineticsObserver::addContactMeasurementsLogEntries(mc_rtc::Logger & logge
 void MCKineticsObserver::removeContactLogEntries(mc_rtc::Logger & logger, const KoContactWithSensor & contact)
 {
   logger.removeLogEntries(&contact);
-  conversions::kinematics::removeFromLogger(logger, contact.fbContactKine_ ); 
+  conversions::kinematics::removeFromLogger(logger, contact.fbContactKine_ );
 }
 
 void MCKineticsObserver::removeContactMeasurementsLogEntries(mc_rtc::Logger & logger,

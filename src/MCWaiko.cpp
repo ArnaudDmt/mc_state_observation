@@ -151,7 +151,7 @@ void MCWaiko::reset(const mc_control::MCController & ctl)
       conversions::kinematics::fromSva(realRobot.bodyPosW(imu.parentBody()), so::kine::Kinematics::Flags::pose);
 
   // pose of the IMU in the world frame for the odometry robot
-  so ::kine::Kinematics initWorldImuKine = initWorldParentKine * initParentImuKine;
+  so::kine::Kinematics initWorldImuKine = initWorldParentKine * initParentImuKine;
   so::Vector3 initX2 = initWorldImuKine.orientation.toMatrix3().transpose() * so::Vector3::UnitZ();
 
   estimator_.initEstimator(so::Vector3::Zero(), initX2, initWorldImuKine.orientation.toVector4(),
@@ -299,7 +299,7 @@ bool MCWaiko::run(const mc_control::MCController & ctl)
     logger.removeLogEntries(&removedContact);
   };
 
-  std::unordered_set<std::string> & contactList = contactsDetector_.updateContacts(ctl, robot_);
+  std::set<std::string> & contactList = contactsDetector_.updateContacts(ctl, robot_);
   auto contactUpdateFunctions = stateObservation::odometry::LeggedOdometryManager::ContactUpdateFunctions()
                                     .onAddedContact(onAddedContactOdom)
                                     .onNewContact(onNewContactOdom)
@@ -544,9 +544,7 @@ const so::kine::Kinematics MCWaiko::backupFb(boost::circular_buffer<so::kine::Ki
 }
 
 void MCWaiko::setOdometryType(OdometryType newOdometryType)
-{
-  odometryManager_.setOdometryType(newOdometryType);
-}
+{ odometryManager_.setOdometryType(newOdometryType); }
 
 void MCWaiko::addToLogger(const mc_control::MCController & ctl, mc_rtc::Logger & logger, const std::string & category)
 {
